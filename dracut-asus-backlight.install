@@ -1,0 +1,23 @@
+post_install() {
+    # replace dracut.conf if you are using something different or rather use something else
+    local conf_file="/etc/dracut.conf.d/dracut.conf"
+    
+    if [ -f "$conf_file" ]; then
+        # check if the module is already in the file, if not we add it
+        if ! grep -q "asus-backlight" "$conf_file"; then
+            sed -i '/add_dracutmodules+=/ s/"$/ asus-backlight "/' "$conf_file"
+            echo "==> Added 'asus-backlight' to $conf_file"
+        fi
+    else
+        echo "==> Warning: Configuration file $conf_file not found. Please add 'asus-backlight' manually."
+    fi
+}
+
+post_remove() {
+    local conf_file="/etc/dracut.conf.d/dracut.conf"
+    if [ -f "$conf_file" ]; then
+        # clean up
+        sed -i 's/ asus-backlight //g' "$conf_file"
+        echo "==> Removed 'asus-backlight' from $conf_file"
+    fi
+}
